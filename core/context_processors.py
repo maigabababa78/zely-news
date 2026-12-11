@@ -1,4 +1,3 @@
-from django.db.models import Q
 from .models import Category, Article, VideoItem, UserProfile, UserNotification
 
 
@@ -29,13 +28,14 @@ def global_news_context(request):
             saved_article_ids = set(user_profile.saved_articles.values_list("id", flat=True))
             saved_video_ids = set(user_profile.saved_videos.values_list("id", flat=True))
             followed_match_ids = set(user_profile.followed_matches.values_list("id", flat=True))
-            notifs_qs = UserNotification.objects.filter(Q(user=request.user) | Q(user__isnull=True))[:8]
-            notifications = list(notifs_qs)
-            unread_notif_count = sum(1 for n in notifications if not n.is_read)
+        notifications = list(UserNotification.visible_to(request.user)[:8])
+        if request.user.is_authenticated:
+            read_ids = set(request.user.read_zely_notifications.filter(pk__in=[item.pk for item in notifications]).values_list("pk", flat=True))
         else:
-            notifs_qs = UserNotification.objects.filter(user__isnull=True)[:6]
-            notifications = list(notifs_qs)
-            unread_notif_count = sum(1 for n in notifications if not n.is_read)
+            read_ids = set(request.session.get("zely_read_notifications", []))
+        for item in notifications:
+            item.viewer_has_read = item.is_read if item.user_id else item.pk in read_ids
+        unread_notif_count = sum(not item.viewer_has_read for item in notifications)
     except Exception:
         categories = []
         breaking_articles = []

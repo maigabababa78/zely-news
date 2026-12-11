@@ -28,3 +28,25 @@ python manage.py runserver 8000
 ```
 
 Accédez ensuite à `http://127.0.0.1:8000/`.
+
+
+## Configuration pour la mise en ligne
+
+Le lancement local se fait avec `python manage.py runserver`. Les points d’entrée WSGI et ASGI utilisent les réglages de production par défaut.
+
+Avant le premier déploiement, renseignez dans l’environnement de l’hébergement :
+
+- `ZELY_SECRET_KEY` avec une clé Django aléatoire conservée dans les secrets de l’hébergement.
+- `ZELY_ALLOWED_HOSTS` avec vos noms de domaine séparés par des virgules.
+- `ZELY_DB_PATH` avec le chemin absolu de la base de production, situé sur un volume persistant. Créez une base dédiée et vérifiez le contenu à publier.
+
+Appliquez les migrations et préparez les fichiers statiques avant le démarrage du serveur de production :
+
+```text
+python manage.py migrate --settings=zelynews.production
+python manage.py collectstatic --noinput --settings=zelynews.production
+python manage.py createsuperuser --settings=zelynews.production
+python manage.py check --deploy --settings=zelynews.production
+```
+
+Configurez HTTPS et la diffusion de `staticfiles/` chez l’hébergeur. Si HTTPS est terminé par un proxy, faites vérifier la transmission du protocole d’origine dans cette configuration. Vérifiez ensuite la connexion, les notifications et la lecture des médias depuis le domaine public.

@@ -1,8 +1,12 @@
 import json
+from django.core.paginator import Paginator
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.contrib.auth.password_validation import validate_password
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse, HttpResponse
-from django.db.models import Q, F
+from django.db.models import Exists, OuterRef, Q, F
 from django.views.decorators.http import require_POST
+from django.views.decorators.vary import vary_on_headers
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
@@ -32,6 +36,7 @@ from .models import (
 )
 
 
+@vary_on_headers("X-Zely-Feed")
 def home(request):
     category_slug = request.GET.get("category")
     search_query = request.GET.get("q", "").strip()
@@ -58,40 +63,42 @@ def home(request):
             Q(title__icontains=search_query) | Q(description__icontains=search_query)
         )
 
-    featured_article = articles_qs.filter(is_featured=True).first() or articles_qs.first()
-    latest_articles = articles_qs.exclude(id=featured_article.id if featured_article else None)[:8]
-    trending_articles = Article.objects.select_related("category").order_by("-views_count")[:5]
-
-    live_stream = VideoItem.objects.filter(video_type="LIVE", is_live_now=True).first() or VideoItem.objects.filter(video_type="LIVE").first()
-    vod_videos = videos_qs.filter(video_type="VOD")[:6]
-    short_videos = videos_qs.filter(video_type="SHORT")[:6]
-
-    active_polls = Poll.objects.prefetch_related("options").filter(is_active=True)[:2]
-    chat_messages = LiveChatMessage.objects.all()[:20]
-    citizen_reports = citizen_qs[:4]
-    tv_schedule = TVScheduleItem.objects.select_related("category").all()[:5]
-    top_contributors = CommunityContributor.objects.all()[:4]
-    live_football_matches = FootballMatch.objects.select_related("competition").all()[:6]
-    hot_mercato = MercatoTransfer.objects.all()[:3]
-    live_wires = LiveNewsWire.objects.select_related("category").all()[:10]
-
-    context = {
+    latest_articles = articles_qs.order_by("-is_featured", "-created_at", "-pk")
+    feed_page = Paginator(latest_articles, 12).get_page(request.GET.get("page"))
+    feed_context = {
         "active_category": active_category,
         "search_query": search_query,
-        "featured_article": featured_article,
-        "latest_articles": latest_articles,
-        "trending_articles": trending_articles,
+        "latest_articles": feed_page.object_list,
+        "feed_page": feed_page,
+    }
+    if request.headers.get("X-Zely-Feed") == "1" and feed_page.number > 1:
+        return render(request, "core/home_feed.html", feed_context)
+
+
+    live_stream = VideoItem.objects.filter(video_type="LIVE", is_live_now=True).first() or VideoItem.objects.filter(video_type="LIVE").first()
+    gallery_videos = videos_qs.filter(video_type__in=("LIVE", "VOD", "SHORT"))[:12]
+
+    if search_query:
+        citizen_qs = citizen_qs.filter(Q(title__icontains=search_query) | Q(location__icontains=search_query))
+    citizen_reports = citizen_qs[:6]
+    live_football_matches = FootballMatch.objects.select_related("competition").all()[:6]
+    wires = LiveNewsWire.objects.select_related("category")
+    wire_cards = wires.filter(
+        Q(external_url__istartswith="https://") | Q(external_url__istartswith="http://"),
+        ~Exists(Article.objects.filter(title__iexact=OuterRef("title"))),
+    ).order_by("-created_at", "-pk")
+    if active_category:
+        wire_cards = wire_cards.filter(category=active_category)
+    if search_query:
+        wire_cards = wire_cards.filter(title__icontains=search_query)
+
+    context = {
+        **feed_context,
         "live_stream": live_stream,
-        "vod_videos": vod_videos,
-        "short_videos": short_videos,
-        "active_polls": active_polls,
-        "chat_messages": reversed(list(chat_messages)),
+        "gallery_videos": gallery_videos,
         "citizen_reports": citizen_reports,
-        "tv_schedule": tv_schedule,
-        "top_contributors": top_contributors,
         "live_football_matches": live_football_matches,
-        "hot_mercato": hot_mercato,
-        "live_wires": live_wires,
+        "wire_cards": wire_cards[:24],
     }
     return render(request, "core/home.html", context)
 
@@ -141,13 +148,13 @@ def webtv_hub(request):
             videos_qs = videos_qs.filter(category=active_category)
 
     if video_slug:
-        current_video = VideoItem.objects.filter(slug=video_slug).first()
+        current_video = videos_qs.filter(slug=video_slug).first()
     else:
         current_video = None
 
     if not current_video:
         current_video = (
-            VideoItem.objects.filter(video_type="LIVE", is_live_now=True).first()
+            videos_qs.filter(video_type="LIVE", is_live_now=True).first()
             or videos_qs.first()
         )
 
@@ -471,7 +478,7 @@ def sport_hub(request):
     sport_category = Category.objects.filter(slug="sport-esport").first()
     sport_articles = Article.objects.filter(category=sport_category)[:6] if sport_category else []
     sport_videos = VideoItem.objects.filter(category=sport_category)[:4] if sport_category else []
-    provider_config = LiveDataProviderConfig.get_solo()
+    provider_config = LiveDataProviderConfig.get_solo() if request.user.is_staff else None
 
     context = {
         "competitions": competitions,
@@ -658,6 +665,14 @@ def register_view(request):
         elif User.objects.filter(username__iexact=username).exists():
             error = "Cet identifiant est déjà utilisé. Choisissez-en un autre."
         else:
+            candidate = User(username=username, email=email, first_name=display_name[:30])
+            try:
+                User._meta.get_field("username").clean(username, candidate)
+                validate_password(password, candidate)
+            except ValidationError as exc:
+                error = " ".join(exc.messages)
+
+        if error is None:
             user = User.objects.create_user(
                 username=username,
                 email=email,
@@ -688,6 +703,7 @@ def register_view(request):
             return redirect("user_dashboard")
 
     return render(request, "core/auth.html", {
+        "auth_story": Article.objects.exclude(image_url="").order_by("-is_featured", "-created_at").first(),
         "mode": "register",
         "categories": categories,
         "competitions": competitions,
@@ -718,6 +734,7 @@ def login_view(request):
             error = "Identifiant ou mot de passe incorrect."
 
     return render(request, "core/auth.html", {
+        "auth_story": Article.objects.exclude(image_url="").order_by("-is_featured", "-created_at").first(),
         "mode": "login",
         "error": error,
     })
@@ -888,14 +905,15 @@ def api_toggle_follow_match(request, match_id):
 def api_live_pulse(request):
     from .livescore_service import LiveScoreSyncService
 
-    force_ext = request.GET.get("force_external") == "1"
-    force_goal = request.GET.get("simulate_goal") == "1"
-    provider_param = (request.GET.get("provider") or "").strip().upper() or None
+    staff = request.user.is_staff
+    force_ext = staff and request.GET.get("force_external") == "1"
+    force_goal = staff and request.GET.get("simulate_goal") == "1"
+    provider_param = (request.GET.get("provider") or "").strip().upper() if staff else ""
 
     sync_info = LiveScoreSyncService.sync_or_tick(
         force_external=force_ext,
         force_goal_sim=force_goal,
-        specific_provider=provider_param,
+        specific_provider=provider_param or None,
     )
 
     fav_club = ""
@@ -953,6 +971,9 @@ def api_live_pulse(request):
 
 @require_POST
 def api_save_provider_config(request):
+    if not request.user.is_staff:
+        return JsonResponse({"status": "error", "message": "Accès réservé à la rédaction."}, status=403)
+
     config = LiveDataProviderConfig.get_solo()
     try:
         data = json.loads(request.body)
@@ -992,6 +1013,9 @@ def api_save_provider_config(request):
 
 @require_POST
 def api_sync_rss_wires(request):
+    if not request.user.is_staff:
+        return JsonResponse({"status": "error", "message": "Accès réservé à la rédaction."}, status=403)
+
     from .news_rss_service import LiveNewsRssService
 
     imported = LiveNewsRssService.sync_latest_wires()
@@ -1074,15 +1098,25 @@ def api_like_video(request, video_id):
 
 @require_POST
 def api_mark_notifications_read(request):
+    visible = list(UserNotification.visible_to(request.user).values_list("pk", "user_id")[:8])
     if request.user.is_authenticated:
-        UserNotification.objects.filter(Q(user=request.user) | Q(user__isnull=True)).update(is_read=True)
+        personal_ids = [pk for pk, owner_id in visible if owner_id == request.user.pk]
+        public_ids = [pk for pk, owner_id in visible if owner_id is None]
+        UserNotification.objects.filter(user=request.user, pk__in=personal_ids).update(is_read=True)
+        request.user.read_zely_notifications.add(*public_ids)
     else:
-        UserNotification.objects.filter(user__isnull=True).update(is_read=True)
+        previous = request.session.get("zely_read_notifications", [])
+        request.session["zely_read_notifications"] = list(dict.fromkeys([pk for pk, _ in visible] + previous))[:64]
     return JsonResponse({"status": "ok"})
 
 
+
+@login_required(login_url="login")
 def editorial_studio(request):
     """Newsroom & Broadcast Control Room ('Studio Rédaction & Régie Direct')."""
+    if not request.user.is_staff:
+        raise PermissionDenied
+
     categories = Category.objects.all()
     competitions = Competition.objects.all()
     matches = FootballMatch.objects.select_related("competition").all()[:8]
@@ -1178,7 +1212,7 @@ def pwa_manifest(request):
         "start_url": "/",
         "display": "standalone",
         "background_color": "#07090e",
-        "theme_color": "#06b6d4",
+        "theme_color": "#1561cf",
         "orientation": "portrait-primary",
         "icons": [
             {

@@ -567,10 +567,18 @@ class UserNotification(models.Model):
     title = models.CharField(max_length=200)
     link_url = models.CharField(max_length=250, default="/")
     is_read = models.BooleanField(default=False)
+    read_by = models.ManyToManyField(User, blank=True, related_name="read_zely_notifications")
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         ordering = ["-created_at"]
+
+    @classmethod
+    def visible_to(cls, user):
+        public = cls.objects.filter(user__isnull=True)
+        if not user.is_authenticated:
+            return public
+        return cls.objects.filter(models.Q(user=user) | models.Q(user__isnull=True))
 
     def __str__(self):
         return f"[{self.notif_type}] {self.title}"

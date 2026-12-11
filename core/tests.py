@@ -1,6 +1,7 @@
+from django.contrib.auth.models import User
 from django.test import TestCase, Client
 from django.urls import reverse
-from .models import Category, Article, Poll, PollOption, VideoItem, Competition, FootballMatch, MercatoTransfer
+from .models import Category, Article, Poll, PollOption, VideoItem, Competition, FootballMatch, MercatoTransfer, LiveDataProviderConfig, UserNotification
 
 
 class ZelyNewsTests(TestCase):
@@ -53,7 +54,7 @@ class ZelyNewsTests(TestCase):
         self.assertEqual(self.client.get(reverse("sport_hub")).status_code, 200)
         self.assertEqual(self.client.get(reverse("match_detail", args=[self.match.id])).status_code, 200)
         self.assertEqual(self.client.get(reverse("community_hub")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("editorial_studio")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("editorial_studio")).status_code, 302)
         self.assertEqual(self.client.get(reverse("pwa_manifest")).status_code, 200)
         self.assertEqual(self.client.get(reverse("pwa_service_worker")).status_code, 200)
 
@@ -103,7 +104,7 @@ class ZelyNewsTests(TestCase):
             {
                 "username": "testuser",
                 "display_name": "Test User",
-                "password": "secretpassword",
+                "password": "Kestrel-Espace!2468",
                 "city": "Marseille",
                 "favorite_club": "OM",
                 "preferred_mode": "SPORT",
@@ -130,6 +131,11 @@ class ZelyNewsTests(TestCase):
             content_type="application/json",
         )
         self.assertEqual(res_pref.status_code, 200)
+
+        staff_user = User.objects.get(username="testuser")
+        staff_user.is_staff = True
+        staff_user.save(update_fields=["is_staff"])
+        self.client.force_login(staff_user)
 
         # Real-time live pulse & goal alert simulation
         res_pulse = self.client.get(reverse("api_live_pulse") + "?simulate_goal=1")
@@ -180,5 +186,50 @@ class ZelyNewsTests(TestCase):
         )
         self.assertEqual(res_studio.status_code, 200)
 
+    def test_editorial_controls_are_reserved_for_staff(self):
+        config = LiveDataProviderConfig.get_solo()
+        config.football_data_api_key = "private-key-for-test"
+        config.save(update_fields=["football_data_api_key"])
 
+        self.assertNotContains(self.client.get(reverse("sport_hub")), config.football_data_api_key)
+        self.assertEqual(self.client.post(reverse("api_save_provider_config")).status_code, 403)
+        self.assertEqual(self.client.post(reverse("api_sync_rss_wires")).status_code, 403)
 
+        viewer = User.objects.create_user(username="viewer")
+        self.client.force_login(viewer)
+        self.assertEqual(self.client.get(reverse("editorial_studio")).status_code, 403)
+        self.assertEqual(self.client.post(reverse("api_save_provider_config")).status_code, 403)
+
+    def test_notification_receipts_are_private(self):
+        first = User.objects.create_user(username="first")
+        second = User.objects.create_user(username="second")
+        public_notice = UserNotification.objects.create(title="Mercato du jour", notif_type="MERCATO")
+        personal = UserNotification.objects.create(user=first, title="Votre alerte")
+        other = UserNotification.objects.create(user=second, title="Votre match")
+
+        self.client.force_login(first)
+        self.assertContains(self.client.get(reverse("home")), "Mercato du jour")
+        self.assertEqual(self.client.post(reverse("api_mark_notifications_read")).status_code, 200)
+        public_notice.refresh_from_db()
+        personal.refresh_from_db()
+        other.refresh_from_db()
+        self.assertFalse(public_notice.is_read)
+        self.assertTrue(public_notice.read_by.filter(pk=first.pk).exists())
+        self.assertFalse(public_notice.read_by.filter(pk=second.pk).exists())
+        self.assertTrue(personal.is_read)
+        self.assertFalse(other.is_read)
+
+        guest = Client(enforce_csrf_checks=True)
+        self.assertContains(guest.get(reverse("home")), "Mercato du jour")
+        result = guest.post(reverse("api_mark_notifications_read"), headers={"X-CSRFToken": guest.cookies["csrftoken"].value})
+        self.assertEqual(result.status_code, 200)
+        self.assertIn(public_notice.pk, guest.session["zely_read_notifications"])
+        self.assertNotIn(public_notice.pk, Client().session.get("zely_read_notifications", []))
+
+    def test_registration_rejects_weak_password(self):
+        response = self.client.post(
+            reverse("register"),
+            {"username": "weak-test", "display_name": "Test", "password": "12345"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username="weak-test").exists())
