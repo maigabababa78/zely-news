@@ -1,0 +1,14 @@
+<aside class="zely-promo{% if sidebar %} zely-promo-side{% endif %}" aria-label="Publicité Zely News">
+    <div class="zely-promo-copy">
+        <span class="zely-promo-label">Publicité · Zely News</span>
+        <h3>{{ promo_title }}</h3>
+        <p>{{ promo_text }}</p>
+        <a class="zely-action zely-promo-cta" href="{{ promo_url }}">
+            {{ promo_action }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+    <div class="zely-promo-art" aria-hidden="true">
+        {% if promo_image %}<img src="{{ promo_image }}" alt="" loading="lazy" decoding="async">{% endif %}
+        <i class="{{ promo_icon }}"></i>
+    </div>
+</aside>

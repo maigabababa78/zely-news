@@ -3,52 +3,60 @@
 {% block title %}Zely Foot & Sport — Score en direct, Match Center & ZeMercato{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+<div class="zely-page zely-page-sport max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <nav class="zely-section-links" aria-label="Sur cette page">
+        <a href="#sport-matchs">Matchs</a>
+        <a href="#sport-classement">Classement</a>
+        <a href="#sport-transferts">Transferts</a>
+    </nav>
 
     <!-- 1. TOP SPORT & MERCATO HEADER BAR -->
-    <div class="rounded-3xl bg-gradient-to-r from-emerald-950/80 via-zely-900 to-cyan-950/60 border border-emerald-500/30 p-5 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 shadow-2xl">
+    <div class="zely-page-header rounded-3xl border p-5 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 shadow-sm">
         <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 text-xl font-bold shadow-lg shadow-emerald-500/30">
+            <div class="zely-page-icon w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white text-xl font-bold shadow-sm">
                 <i class="fa-solid fa-futbol"></i>
             </div>
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <h1 class="font-display font-bold text-xl sm:text-2xl text-white tracking-tight">ZELY FOOT & SPORT</h1>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500 text-slate-950">Score en direct 24/7</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500 text-slate-950">ZeMercato Live</span>
-                    <span id="livescore-sync-status" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-zely-950 text-cyan-400 border border-cyan-500/30">
-                        Synchro Temps Réel Active (10s)
+                    <h1 class="zely-page-title font-display font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">Football</h1>
+
+
+                    <span id="livescore-sync-status" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-zely-950 text-blue-700 border border-cyan-500/30">
+                        Scores actualisés
                     </span>
                 </div>
-                <p class="text-xs text-slate-300 mt-0.5">
-                    Résultats en direct seconde par seconde, Match Center tactique, Mercato exclusif et pronostics de la communauté.
+                <p class="text-xs text-slate-700 mt-0.5">
+                    Scores, classements et transferts.
                 </p>
+                {% if user.is_staff %}
                 <div class="flex flex-wrap items-center gap-2 pt-2">
                     <button onclick="openProvidersModal()"
-                            class="px-3 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 transition cursor-pointer">
+                            class="px-3 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-bold text-emerald-700 flex items-center gap-1.5 transition cursor-pointer">
                         <i class="fa-solid fa-plug-circle-check"></i> Connecteurs API (Gratuit & Pro)
                     </button>
                     <button onclick="pollRealTimeMatches('?force_external=1')"
-                            class="px-3 py-1 rounded-xl bg-zely-950 hover:bg-slate-800 border border-cyan-500/40 text-[11px] font-bold text-cyan-400 flex items-center gap-1.5 transition cursor-pointer">
+                            class="px-3 py-1 rounded-xl bg-zely-950 hover:bg-slate-100 border border-cyan-500/40 text-[11px] font-bold text-blue-700 flex items-center gap-1.5 transition cursor-pointer">
                         <i class="fa-solid fa-rotate"></i> Synchroniser Cascade Live
                     </button>
                     <button onclick="pollRealTimeMatches('?simulate_goal=1')"
-                            class="px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] font-bold text-amber-300 flex items-center gap-1.5 transition cursor-pointer">
+                            class="px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] font-bold text-amber-700 flex items-center gap-1.5 transition cursor-pointer">
                         ⚽ Tester une Alerte BUT en Direct
                     </button>
                 </div>
+                {% endif %}
             </div>
         </div>
 
         <!-- Competition Filter Pills (LiveScore style) -->
         <div class="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0">
             <a href="{% url 'sport_hub' %}"
-               class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition {% if not active_comp %}bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20{% else %}bg-zely-950 text-slate-300 border border-slate-800 hover:border-emerald-500/40{% endif %}">
+               class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition {% if not active_comp %}bg-emerald-500 text-slate-900 shadow-md {% else %}bg-zely-950 text-slate-700 border border-slate-200 hover:border-emerald-500/40{% endif %}">
                 🌍 Toutes les compétitions
             </a>
             {% for comp in competitions %}
             <a href="{% url 'sport_hub' %}?comp={{ comp.slug }}"
-               class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition flex items-center gap-1.5 {% if active_comp and active_comp.slug == comp.slug %}bg-emerald-500 text-slate-950 font-bold shadow-md{% else %}bg-zely-950 text-slate-300 border border-slate-800 hover:border-emerald-500/40{% endif %}">
+               class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition flex items-center gap-1.5 {% if active_comp and active_comp.slug == comp.slug %}bg-emerald-500 text-slate-900 font-bold shadow-md{% else %}bg-zely-950 text-slate-700 border border-slate-200 hover:border-emerald-500/40{% endif %}">
                 <span>{{ comp.flag_emoji }}</span>
                 <span>{{ comp.name }}</span>
             </a>
@@ -62,49 +70,48 @@
         <!-- ============================================================== -->
         <!-- COLUMN 1 (8 COLS): LIVESCORE ENGINE (Cliquez sur un match pour ouvrir sa page dédiée) -->
         <!-- ============================================================== -->
-        <div class="lg:col-span-8 bg-zely-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-            <div class="p-4 sm:p-5 bg-zely-950 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="zely-panel lg:col-span-8 bg-zely-900 border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+            <div class="p-4 sm:p-5 bg-zely-950 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
                     <div>
-                        <h2 class="font-display font-bold text-sm sm:text-base uppercase tracking-wider text-white">Score en direct — Résultats & Directs</h2>
-                        <p class="text-[11px] text-slate-400">Sélectionnez une rencontre pour ouvrir sa page dédiée (Temps forts, Stats, Compositions 2D)</p>
-                    </div>
+                        <h2 id="sport-matchs" class="zely-page-section-title font-display font-bold text-sm sm:text-base uppercase tracking-wider text-slate-900">Matchs et scores</h2>
+                                            </div>
                 </div>
 
                 <!-- Status Filter Tabs (Tous / En Direct / Terminés / À venir) -->
-                <div class="grid grid-cols-4 gap-1 bg-zely-900 p-1 rounded-xl border border-slate-800 text-[11px] font-bold text-center shrink-0">
+                <div class="grid grid-cols-4 gap-1 bg-zely-900 p-1 rounded-xl border border-slate-200 text-[11px] font-bold text-center shrink-0">
                     <a href="{% url 'sport_hub' %}{% if active_comp %}?comp={{ active_comp.slug }}{% endif %}"
-                       class="px-3 py-1.5 rounded-lg transition {% if not status_filter %}bg-emerald-500 text-slate-950{% else %}text-slate-400 hover:text-white{% endif %}">
+                       class="px-3 py-1.5 rounded-lg transition {% if not status_filter %}bg-emerald-500 text-slate-950{% else %}text-slate-600 hover:text-white{% endif %}">
                         Tous ({{ matches|length }})
                     </a>
                     <a href="{% url 'sport_hub' %}?status=LIVE{% if active_comp %}&comp={{ active_comp.slug }}{% endif %}"
-                       class="px-3 py-1.5 rounded-lg transition flex items-center justify-center gap-1 {% if status_filter == 'LIVE' %}bg-red-600 text-white{% else %}text-red-400 hover:text-white{% endif %}">
+                       class="px-3 py-1.5 rounded-lg transition flex items-center justify-center gap-1 {% if status_filter == 'LIVE' %}bg-red-600 text-white{% else %}text-red-700 hover:text-white{% endif %}">
                         <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span> Direct
                     </a>
                     <a href="{% url 'sport_hub' %}?status=FT{% if active_comp %}&comp={{ active_comp.slug }}{% endif %}"
-                       class="px-3 py-1.5 rounded-lg transition {% if status_filter == 'FT' %}bg-slate-700 text-white{% else %}text-slate-400 hover:text-white{% endif %}">
+                       class="px-3 py-1.5 rounded-lg transition {% if status_filter == 'FT' %}bg-slate-200 text-white{% else %}text-slate-600 hover:text-white{% endif %}">
                         Terminés
                     </a>
                     <a href="{% url 'sport_hub' %}?status=UPCOMING{% if active_comp %}&comp={{ active_comp.slug }}{% endif %}"
-                       class="px-3 py-1.5 rounded-lg transition {% if status_filter == 'UPCOMING' %}bg-cyan-500 text-slate-950{% else %}text-slate-400 hover:text-white{% endif %}">
+                       class="px-3 py-1.5 rounded-lg transition {% if status_filter == 'UPCOMING' %}bg-cyan-500 text-slate-950{% else %}text-slate-600 hover:text-white{% endif %}">
                         À venir
                     </a>
                 </div>
             </div>
 
             <!-- Matches List Grouped by Competition -->
-            <div class="divide-y divide-slate-800/70">
+            <div class="divide-y divide-slate-200">
                 {% regroup matches by competition as competition_list %}
                 {% for comp_group in competition_list %}
                     <!-- Competition Sticky Subheader -->
-                    <div class="px-5 py-2.5 bg-zely-950/90 flex items-center justify-between text-xs font-bold text-slate-200">
+                    <div class="px-5 py-2.5 bg-zely-950/90 flex items-center justify-between text-xs font-bold text-slate-800">
                         <div class="flex items-center gap-2">
                             <span class="text-sm">{{ comp_group.grouper.flag_emoji }}</span>
                             <span>{{ comp_group.grouper.name }}</span>
                             <span class="text-[10px] text-slate-500 font-normal">({{ comp_group.grouper.country }})</span>
                         </div>
-                        <a href="{% url 'sport_hub' %}?comp={{ comp_group.grouper.slug }}" class="text-[11px] text-emerald-400 hover:underline">
+                        <a href="{% url 'sport_hub' %}?comp={{ comp_group.grouper.slug }}" class="text-[11px] text-emerald-700 hover:underline">
                             Voir le classement →
                         </a>
                     </div>
@@ -112,19 +119,19 @@
                     {% for m in comp_group.list %}
                     <a href="{% url 'match_detail' m.id %}"
                        id="match-row-{{ m.id }}"
-                       class="match-row px-4 sm:px-5 py-3.5 hover:bg-slate-800/50 transition flex items-center justify-between gap-4 group">
+                       class="match-row px-4 sm:px-5 py-3.5 hover:bg-slate-100 transition flex items-center justify-between gap-4 group">
                         <!-- Status / Minute Column -->
                         <div class="w-16 shrink-0 text-center">
                             {% if m.status == 'LIVE' %}
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-extrabold">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/20 text-red-700 border border-red-500/40 text-xs font-extrabold">
                                     <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span><span class="live-min-{{ m.id }}">{{ m.minute }}</span>
                                 </span>
                             {% elif m.status == 'HT' %}
-                                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-bold">MT</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-700 text-xs font-bold">MT</span>
                             {% elif m.status == 'FT' %}
-                                <span class="text-xs font-bold text-slate-400">Terminé</span>
+                                <span class="text-xs font-bold text-slate-600">Terminé</span>
                             {% else %}
-                                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-400 text-xs font-semibold live-min-{{ m.id }}">{{ m.minute }}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-blue-700 text-xs font-semibold live-min-{{ m.id }}">{{ m.minute }}</span>
                             {% endif %}
                         </div>
 
@@ -133,24 +140,24 @@
                             <div class="sm:col-span-7 space-y-1.5">
                                 <div class="flex items-center justify-between pr-2">
                                     <div class="flex items-center gap-2.5">
-                                        <span class="w-6 h-6 rounded-full bg-gradient-to-br {{ m.home_badge_color }} text-[10px] font-extrabold text-white flex items-center justify-center shadow">
+                                        <span class="w-6 h-6 rounded-full bg-gradient-to-br {{ m.home_badge_color }} text-[10px] font-extrabold text-slate-900 flex items-center justify-center shadow">
                                             {{ m.home_short|slice:":3" }}
                                         </span>
-                                        <span class="text-xs sm:text-sm font-bold text-white group-hover:text-emerald-400 transition">{{ m.home_team }}</span>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">{{ m.home_team }}</span>
                                     </div>
-                                    <span class="live-hscore-{{ m.id }} text-sm sm:text-base font-display font-extrabold {% if m.status == 'LIVE' %}text-emerald-400{% else %}text-white{% endif %}">
+                                    <span class="live-hscore-{{ m.id }} text-sm sm:text-base font-display font-extrabold {% if m.status == 'LIVE' %}text-emerald-700{% else %}text-white{% endif %}">
                                         {% if m.status == 'UPCOMING' %}-{% else %}{{ m.home_score }}{% endif %}
                                     </span>
                                 </div>
 
                                 <div class="flex items-center justify-between pr-2">
                                     <div class="flex items-center gap-2.5">
-                                        <span class="w-6 h-6 rounded-full bg-gradient-to-br {{ m.away_badge_color }} text-[10px] font-extrabold text-white flex items-center justify-center shadow">
+                                        <span class="w-6 h-6 rounded-full bg-gradient-to-br {{ m.away_badge_color }} text-[10px] font-extrabold text-slate-900 flex items-center justify-center shadow">
                                             {{ m.away_short|slice:":3" }}
                                         </span>
-                                        <span class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-emerald-400 transition">{{ m.away_team }}</span>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition">{{ m.away_team }}</span>
                                     </div>
-                                    <span class="live-ascore-{{ m.id }} text-sm sm:text-base font-display font-extrabold {% if m.status == 'LIVE' %}text-emerald-400{% else %}text-white{% endif %}">
+                                    <span class="live-ascore-{{ m.id }} text-sm sm:text-base font-display font-extrabold {% if m.status == 'LIVE' %}text-emerald-700{% else %}text-white{% endif %}">
                                         {% if m.status == 'UPCOMING' %}-{% else %}{{ m.away_score }}{% endif %}
                                     </span>
                                 </div>
@@ -158,10 +165,10 @@
 
                             <!-- Quick Info Preview (Stadium & Events count) -->
                             <div class="hidden sm:flex sm:col-span-5 flex-col items-end justify-center text-right space-y-1">
-                                <span class="text-[11px] text-slate-400 truncate max-w-[180px]">
+                                <span class="text-[11px] text-slate-600 truncate max-w-[180px]">
                                     <i class="fa-solid fa-location-dot text-slate-500 mr-1"></i>{{ m.stadium }}
                                 </span>
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zely-950 border border-slate-800 group-hover:border-emerald-500/50 text-[11px] font-bold text-emerald-400 transition">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zely-950 border border-slate-200 group-hover:border-emerald-500/50 text-[11px] font-bold text-emerald-700 transition">
                                     <span>Suivre le match</span>
                                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                                 </span>
@@ -170,7 +177,7 @@
 
                         <!-- Mobile Arrow -->
                         <div class="sm:hidden shrink-0">
-                            <span class="w-8 h-8 rounded-xl bg-zely-950 border border-slate-800 flex items-center justify-center text-emerald-400 text-xs">
+                            <span class="w-8 h-8 rounded-xl bg-zely-950 border border-slate-200 flex items-center justify-center text-emerald-700 text-xs">
                                 <i class="fa-solid fa-chevron-right"></i>
                             </span>
                         </div>
@@ -185,22 +192,22 @@
         <!-- ============================================================== -->
         <!-- COLUMN 2 (4 COLS): LEAGUE STANDINGS & TOP SCORERS               -->
         <!-- ============================================================== -->
-        <div class="lg:col-span-4 bg-zely-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-            <div class="p-4 bg-zely-950 border-b border-slate-800 space-y-3">
+        <div class="zely-panel lg:col-span-4 bg-zely-900 border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+            <div class="p-4 bg-zely-950 border-b border-slate-200 space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="font-display font-bold text-sm text-white uppercase tracking-wider">Tables & Stats</h2>
+                        <h2 id="sport-classement" class="zely-page-section-title font-display font-bold text-sm text-slate-900 uppercase tracking-wider">Classement et buteurs</h2>
                         {% if standings_comp %}
-                        <p class="text-[11px] text-emerald-400 font-semibold">{{ standings_comp.flag_emoji }} {{ standings_comp.name }}</p>
+                        <p class="text-[11px] text-emerald-700 font-semibold">{{ standings_comp.flag_emoji }} {{ standings_comp.name }}</p>
                         {% endif %}
                     </div>
-                    <i class="fa-solid fa-ranking-star text-emerald-400"></i>
+                    <i class="fa-solid fa-ranking-star text-emerald-700"></i>
                 </div>
-                <div class="grid grid-cols-2 gap-1 bg-zely-900 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
-                    <button type="button" id="btn-col3-standings" onclick="switchCol3Tab('standings')" class="py-1.5 rounded-lg bg-emerald-500 text-slate-950 transition">
+                <div class="grid grid-cols-2 gap-1 bg-zely-900 p-1 rounded-xl border border-slate-200 text-[11px] font-bold">
+                    <button type="button" id="btn-col3-standings" onclick="switchCol3Tab('standings')" class="py-1.5 rounded-lg bg-emerald-500 text-white transition">
                         🏆 Classement
                     </button>
-                    <button type="button" id="btn-col3-scorers" onclick="switchCol3Tab('scorers')" class="py-1.5 rounded-lg text-slate-400 hover:text-white transition">
+                    <button type="button" id="btn-col3-scorers" onclick="switchCol3Tab('scorers')" class="py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
                         ⚽ Top Buteurs
                     </button>
                 </div>
@@ -209,7 +216,7 @@
             <!-- Sub-panel 1: Standings -->
             <div id="col3-panel-standings" class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-zely-950/60 text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                    <thead class="bg-zely-950/60 text-[10px] uppercase text-slate-600 border-b border-slate-200">
                         <tr>
                             <th class="py-2.5 pl-3">#</th>
                             <th class="py-2.5">Club</th>
@@ -218,18 +225,18 @@
                             <th class="py-2.5 pr-3 text-right">Pts</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-800/60">
+                    <tbody class="divide-y divide-slate-200">
                         {% for row in standings %}
-                        <tr class="hover:bg-slate-800/40 transition">
-                            <td class="py-2.5 pl-3 font-bold {% if row.rank <= 4 %}text-emerald-400{% else %}text-slate-400{% endif %}">
+                        <tr class="hover:bg-slate-100 transition">
+                            <td class="py-2.5 pl-3 font-bold {% if row.rank <= 4 %}text-emerald-700{% else %}text-slate-400{% endif %}">
                                 {{ row.rank }}
                             </td>
-                            <td class="py-2.5 font-semibold text-white">
+                            <td class="py-2.5 font-semibold text-slate-900">
                                 {{ row.team_name }}
                             </td>
-                            <td class="py-2.5 text-center text-slate-400">{{ row.played }}</td>
-                            <td class="py-2.5 text-center text-slate-300">{{ row.goal_diff }}</td>
-                            <td class="py-2.5 pr-3 text-right font-display font-extrabold text-emerald-400">{{ row.points }}</td>
+                            <td class="py-2.5 text-center text-slate-600">{{ row.played }}</td>
+                            <td class="py-2.5 text-center text-slate-700">{{ row.goal_diff }}</td>
+                            <td class="py-2.5 pr-3 text-right font-display font-extrabold text-emerald-700">{{ row.points }}</td>
                         </tr>
                         {% empty %}
                         <tr>
@@ -241,22 +248,22 @@
             </div>
 
             <!-- Sub-panel 2: Top Scorers & Assists -->
-            <div id="col3-panel-scorers" class="hidden divide-y divide-slate-800/60">
+            <div id="col3-panel-scorers" class="hidden divide-y divide-slate-200">
                 {% for sc in top_scorers %}
-                <div class="p-3 hover:bg-slate-800/40 transition flex items-center justify-between gap-2.5">
+                <div class="p-3 hover:bg-slate-100 transition flex items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-5 text-center font-display font-extrabold text-xs {% if sc.rank == 1 %}text-amber-400{% elif sc.rank <= 3 %}text-emerald-400{% else %}text-slate-500{% endif %}">
+                        <span class="w-5 text-center font-display font-extrabold text-xs {% if sc.rank == 1 %}text-amber-700{% elif sc.rank <= 3 %}text-emerald-700{% else %}text-slate-500{% endif %}">
                             {{ sc.rank }}
                         </span>
-                        <img src="{{ sc.avatar_url }}" alt="{{ sc.player_name }}" class="w-8 h-8 rounded-full object-cover border border-slate-700">
+                        <img src="{{ sc.avatar_url }}" alt="{{ sc.player_name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200">
                         <div>
-                            <div class="text-xs font-bold text-white leading-tight">{{ sc.player_name }}</div>
-                            <div class="text-[10px] text-slate-400">{{ sc.club_name }} • {{ sc.matches_played }} MJ</div>
+                            <div class="text-xs font-bold text-slate-900 leading-tight">{{ sc.player_name }}</div>
+                            <div class="text-[10px] text-slate-600">{{ sc.club_name }} • {{ sc.matches_played }} MJ</div>
                         </div>
                     </div>
                     <div class="text-right">
-                        <div class="text-xs font-display font-extrabold text-emerald-400">{{ sc.goals }} buts</div>
-                        <div class="text-[10px] text-cyan-400">{{ sc.assists }} passes</div>
+                        <div class="text-xs font-display font-extrabold text-emerald-700">{{ sc.goals }} buts</div>
+                        <div class="text-[10px] text-blue-700">{{ sc.assists }} passes</div>
                     </div>
                 </div>
                 {% empty %}
@@ -271,34 +278,33 @@
     <!-- 3. FOOTMERCATO CENTRAL: TRANSFER TRACKER, RELIABILITY BAROMETER & FAN VERDICT -->
     <!-- ================================================================== -->
     <section class="space-y-5 pt-4">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 text-lg font-bold shadow-lg shadow-amber-500/20">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-white text-lg font-bold shadow-sm">
                     <i class="fa-solid fa-arrow-right-arrow-left"></i>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h2 class="font-display font-bold text-2xl text-white">ZeMercato Live — Le Fil des Transferts</h2>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        <h2 id="sport-transferts" class="zely-page-section-title font-display font-bold text-2xl text-slate-900">Mercato</h2>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-700 border border-amber-500/40">
                             Baromètre de Fiabilité & Verdict des Fans
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400">Transferts officiels, exclusivités Zely Mercato, accords imminents et rumeurs vérifiées</p>
-                </div>
+                                    </div>
             </div>
 
             <!-- Mercato Filter Pills -->
             <div class="flex items-center gap-1.5 text-xs font-bold">
-                <a href="{% url 'sport_hub' %}" class="px-3 py-1.5 rounded-xl {% if not mercato_filter %}bg-amber-500 text-slate-950{% else %}bg-zely-900 text-slate-300 border border-slate-800{% endif %}">Tous</a>
-                <a href="{% url 'sport_hub' %}?mercato=OFFICIAL" class="px-3 py-1.5 rounded-xl {% if mercato_filter == 'OFFICIAL' %}bg-emerald-500 text-slate-950{% else %}bg-zely-900 text-emerald-400 border border-slate-800{% endif %}">Officiel ✅</a>
-                <a href="{% url 'sport_hub' %}?mercato=ADVANCED" class="px-3 py-1.5 rounded-xl {% if mercato_filter == 'ADVANCED' %}bg-orange-500 text-slate-950{% else %}bg-zely-900 text-orange-400 border border-slate-800{% endif %}">Accord proche 🔥</a>
-                <a href="{% url 'sport_hub' %}?mercato=RUMOR" class="px-3 py-1.5 rounded-xl {% if mercato_filter == 'RUMOR' %}bg-purple-500 text-white{% else %}bg-zely-900 text-purple-400 border border-slate-800{% endif %}">Rumeurs 👀</a>
+                <a href="{% url 'sport_hub' %}" class="px-3 py-1.5 rounded-xl {% if not mercato_filter %}bg-amber-500 text-slate-950{% else %}bg-zely-900 text-slate-700 border border-slate-200{% endif %}">Tous</a>
+                <a href="{% url 'sport_hub' %}?mercato=OFFICIAL" class="px-3 py-1.5 rounded-xl {% if mercato_filter == 'OFFICIAL' %}bg-emerald-500 text-slate-950{% else %}bg-zely-900 text-emerald-700 border border-slate-200{% endif %}">Officiel ✅</a>
+                <a href="{% url 'sport_hub' %}?mercato=ADVANCED" class="px-3 py-1.5 rounded-xl {% if mercato_filter == 'ADVANCED' %}bg-orange-500 text-slate-950{% else %}bg-zely-900 text-orange-700 border border-slate-200{% endif %}">Accord proche 🔥</a>
+                <a href="{% url 'sport_hub' %}?mercato=RUMOR" class="px-3 py-1.5 rounded-xl {% if mercato_filter == 'RUMOR' %}bg-purple-500 text-white{% else %}bg-zely-900 text-purple-700 border border-slate-200{% endif %}">Rumeurs 👀</a>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="zely-page-grid">
             {% for tr in mercato_transfers %}
-            <div class="bg-zely-900 border border-slate-800 hover:border-amber-500/50 rounded-3xl p-5 flex flex-col justify-between space-y-4 shadow-xl transition">
+            <div class="zely-panel bg-zely-900 border border-slate-200 hover:border-amber-500/50 rounded-3xl p-5 flex flex-col justify-between space-y-4 shadow-sm transition">
                 <div class="space-y-4">
                     <!-- Top Status & Exclu Badges -->
                     <div class="flex items-center justify-between gap-2">
@@ -308,11 +314,11 @@
                                 🚨 EXCLU ZELY
                             </span>
                             {% endif %}
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-amber-400 border border-amber-500/30">
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-amber-700 border border-amber-500/30">
                                 {{ tr.get_status_display }}
                             </span>
                         </div>
-                        <span class="text-xs font-extrabold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg border border-emerald-500/30">
+                        <span class="text-xs font-extrabold text-emerald-700 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg border border-emerald-500/30">
                             {{ tr.transfer_fee }}
                         </span>
                     </div>
@@ -321,48 +327,48 @@
                     <div class="flex items-center gap-3.5">
                         <img src="{{ tr.player_photo }}" alt="{{ tr.player_name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-amber-500/40 shrink-0">
                         <div class="space-y-1">
-                            <h3 class="font-display font-bold text-base text-white">{{ tr.player_name }} <span class="text-xs font-normal text-slate-400">({{ tr.player_age }} ans)</span></h3>
-                            <div class="text-[11px] text-cyan-400 font-semibold">{{ tr.player_position }} • {{ tr.contract_duration }}</div>
+                            <h3 class="zely-page-card-title font-display font-bold text-base text-slate-900">{{ tr.player_name }} <span class="text-xs font-normal text-slate-600">({{ tr.player_age }} ans)</span></h3>
+                            <div class="text-[11px] text-blue-700 font-semibold">{{ tr.player_position }} • {{ tr.contract_duration }}</div>
                             <div class="flex items-center gap-2 text-xs font-bold pt-0.5">
-                                <span class="text-slate-300">{{ tr.from_club }}</span>
-                                <i class="fa-solid fa-arrow-right text-amber-400"></i>
-                                <span class="text-emerald-400">{{ tr.to_club }}</span>
+                                <span class="text-slate-700">{{ tr.from_club }}</span>
+                                <i class="fa-solid fa-arrow-right text-amber-700"></i>
+                                <span class="text-emerald-700">{{ tr.to_club }}</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Reliability Barometer (Indice de fiabilité FootMercato style) -->
-                    <div class="bg-zely-950 p-3 rounded-2xl border border-slate-800/80 space-y-1.5">
+                    <div class="bg-zely-950 p-3 rounded-2xl border border-slate-200 space-y-1.5">
                         <div class="flex items-center justify-between text-[11px]">
-                            <span class="text-slate-400 font-medium">Indice de fiabilité Mercato</span>
-                            <span class="font-extrabold {% if tr.reliability_score >= 85 %}text-emerald-400{% elif tr.reliability_score >= 60 %}text-amber-400{% else %}text-purple-400{% endif %}">
+                            <span class="text-slate-600 font-medium">Indice de fiabilité Mercato</span>
+                            <span class="font-extrabold {% if tr.reliability_score >= 85 %}text-emerald-700{% elif tr.reliability_score >= 60 %}text-amber-700{% else %}text-purple-700{% endif %}">
                                 {{ tr.reliability_score }}%
                             </span>
                         </div>
-                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                             <div class="h-full rounded-full {% if tr.reliability_score >= 85 %}bg-emerald-500{% elif tr.reliability_score >= 60 %}bg-amber-500{% else %}bg-purple-500{% endif %}"
                                  style="width: {{ tr.reliability_score }}%"></div>
                         </div>
                     </div>
 
-                    <p class="text-xs text-slate-300 leading-relaxed">
+                    <p class="text-xs text-slate-700 leading-relaxed">
                         {{ tr.summary }}
                     </p>
                 </div>
 
                 <!-- Interactive Fan Verdict ("Bon coup" vs "Surcoté") -->
-                <div class="pt-3 border-t border-slate-800/80 space-y-2">
-                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <div class="pt-3 border-t border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between text-[11px] text-slate-600">
                         <span>Avis des supporters :</span>
-                        <span><strong id="mercato-good-pct-{{ tr.id }}" class="text-emerald-400">{{ tr.good_deal_pct }}%</strong> Bon coup</span>
+                        <span><strong id="mercato-good-pct-{{ tr.id }}" class="text-emerald-700">{{ tr.good_deal_pct }}%</strong> Bon coup</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <button onclick="voteMercato({{ tr.id }}, 'good')"
-                                class="py-1.5 px-3 rounded-xl bg-zely-950 hover:bg-emerald-950/50 border border-slate-800 hover:border-emerald-500/40 text-xs font-semibold text-emerald-400 flex items-center justify-center gap-1.5 transition">
+                                class="py-1.5 px-3 rounded-xl bg-zely-950 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-500/40 text-xs font-semibold text-emerald-700 flex items-center justify-center gap-1.5 transition">
                             🔥 Bon coup (<span id="mercato-good-{{ tr.id }}">{{ tr.good_deal_votes }}</span>)
                         </button>
                         <button onclick="voteMercato({{ tr.id }}, 'overrated')"
-                                class="py-1.5 px-3 rounded-xl bg-zely-950 hover:bg-rose-950/50 border border-slate-800 hover:border-rose-500/40 text-xs font-semibold text-rose-400 flex items-center justify-center gap-1.5 transition">
+                                class="py-1.5 px-3 rounded-xl bg-zely-950 hover:bg-rose-50 border border-slate-200 hover:border-rose-500/40 text-xs font-semibold text-rose-700 flex items-center justify-center gap-1.5 transition">
                             💸 Surcoté (<span id="mercato-bad-{{ tr.id }}">{{ tr.overrated_votes }}</span>)
                         </button>
                     </div>
@@ -374,31 +380,31 @@
 
     <!-- 4. ARTICLES & DÉCRYPTAGES FOOT / SPORT -->
     <section class="space-y-4 pt-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
-                <i class="fa-regular fa-newspaper text-emerald-400"></i> Décryptages, Interviews & Enquêtes Sport
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h2 class="zely-page-section-title font-display font-bold text-xl text-slate-900 flex items-center gap-2">
+                <i class="fa-regular fa-newspaper text-emerald-700"></i> Décryptages, Interviews & Enquêtes Sport
             </h2>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             {% for art in sport_articles %}
-            <article class="group bg-zely-900 border border-slate-800 hover:border-emerald-500/40 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg transition">
+            <article class="zely-panel group bg-zely-900 border border-slate-200 hover:border-emerald-500/40 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm transition">
                 <div>
                     <div class="relative h-44 overflow-hidden">
                         <img src="{{ art.image_url }}" alt="{{ art.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950">
+                        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white">
                             {{ art.category.name }}
                         </span>
                     </div>
                     <div class="p-4 space-y-2">
-                        <a href="{% url 'article_detail' art.slug %}" class="block font-display font-bold text-base text-white group-hover:text-emerald-400 transition line-clamp-2">
+                        <a href="{% url 'article_detail' art.slug %}" class="block font-display font-bold text-base text-slate-900 group-hover:text-emerald-700 transition line-clamp-2">
                             {{ art.title }}
                         </a>
-                        <p class="text-xs text-slate-400 line-clamp-2">{{ art.summary }}</p>
+                        <p class="text-xs text-slate-600 line-clamp-2">{{ art.summary }}</p>
                     </div>
                 </div>
-                <div class="px-4 py-3 bg-zely-950/60 border-t border-slate-800 flex items-center justify-between text-xs">
-                    <span class="text-slate-400"><i class="fa-regular fa-comments text-emerald-400 mr-1"></i>{{ art.comments.count }} avis</span>
-                    <a href="{% url 'article_detail' art.slug %}" class="text-emerald-400 font-bold hover:underline">Lire & Débattre →</a>
+                <div class="px-4 py-3 bg-zely-950/60 border-t border-slate-200 flex items-center justify-between text-xs">
+                    <span class="text-slate-600"><i class="fa-regular fa-comments text-emerald-700 mr-1"></i>{{ art.comments.count }} avis</span>
+                    <a href="{% url 'article_detail' art.slug %}" class="text-emerald-700 font-bold hover:underline">Lire & Débattre →</a>
                 </div>
             </article>
             {% endfor %}
@@ -459,8 +465,8 @@
         if (data.status !== 'ok') return;
         const m = data.match;
 
-        document.getElementById('mc-comp').innerHTML = `${m.flag} ${m.competition}`;
-        document.getElementById('mc-stadium').innerHTML = `<i class="fa-solid fa-location-dot mr-1 text-emerald-400"></i>${m.stadium}`;
+        document.getElementById('mc-comp').innerHTML = `${escapeZelyText(m.flag)} ${escapeZelyText(m.competition)}`;
+        document.getElementById('mc-stadium').innerHTML = `<i class="fa-solid fa-location-dot mr-1 text-emerald-700"></i>${escapeZelyText(m.stadium)}`;
         document.getElementById('mc-home-short').textContent = m.home_short;
         document.getElementById('mc-home-name').textContent = m.home_team;
         document.getElementById('mc-home-form').textContent = m.home_formation;
@@ -510,27 +516,27 @@
             evBox.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Aucun événement majeur enregistré pour ce match.</p>';
         } else {
             evBox.innerHTML = m.events.map(ev => {
-                const detailHtml = ev.detail ? `<span class="text-slate-500 text-[11px]">(${ev.detail})</span>` : '';
+                const detailHtml = ev.detail ? `<span class="text-slate-500 text-[11px]">(${escapeZelyText(ev.detail)})</span>` : '';
                 if (ev.side === 'HOME') {
                     return `
-                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zely-950/80 border border-slate-800/80 text-xs">
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zely-950/80 border border-slate-200 text-xs">
                         <div class="flex items-center gap-2.5">
-                            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-extrabold">${ev.minute}'</span>
-                            <span>${ev.label}</span>
-                            <strong class="text-white">${ev.player}</strong>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 font-extrabold">${escapeZelyText(ev.minute)}'</span>
+                            <span>${escapeZelyText(ev.label)}</span>
+                            <strong class="text-slate-900">${escapeZelyText(ev.player)}</strong>
                             ${detailHtml}
                         </div>
-                        <span class="text-[10px] font-bold text-slate-500">${m.home_short}</span>
+                        <span class="text-[10px] font-bold text-slate-500">${escapeZelyText(m.home_short)}</span>
                     </div>`;
                 } else {
                     return `
-                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zely-950/80 border border-slate-800/80 text-xs">
-                        <span class="text-[10px] font-bold text-slate-500">${m.away_short}</span>
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zely-950/80 border border-slate-200 text-xs">
+                        <span class="text-[10px] font-bold text-slate-500">${escapeZelyText(m.away_short)}</span>
                         <div class="flex items-center gap-2.5 text-right">
                             ${detailHtml}
-                            <strong class="text-white">${ev.player}</strong>
-                            <span>${ev.label}</span>
-                            <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 font-extrabold">${ev.minute}'</span>
+                            <strong class="text-slate-900">${escapeZelyText(ev.player)}</strong>
+                            <span>${escapeZelyText(ev.label)}</span>
+                            <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-700 font-extrabold">${escapeZelyText(ev.minute)}'</span>
                         </div>
                     </div>`;
                 }
@@ -631,20 +637,21 @@
     }
 </script>
 
+{% if user.is_staff %}
 <!-- MULTI-PROVIDER API CONFIGURATION & STATUS MODAL -->
 <div id="providers-config-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-zely-900 border border-slate-700 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl my-8">
-        <div class="px-6 py-4 bg-gradient-to-r from-emerald-950/80 via-zely-900 to-cyan-950/60 border-b border-slate-800 flex items-center justify-between">
+    <div class="zely-panel bg-zely-900 border border-slate-200 rounded-3xl max-w-3xl w-full overflow-hidden shadow-sm my-8">
+        <div class="px-6 py-4 bg-gradient-to-r from-emerald-50 via-zely-900 to-cyan-50 border-b border-slate-200 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-700">
                     <i class="fa-solid fa-network-wired"></i>
                 </div>
                 <div>
-                    <h3 class="font-display font-bold text-lg text-white">Centre des Connecteurs Temps Réel (Gratuit & Pro)</h3>
-                    <p class="text-xs text-slate-400">Cascade intelligente : Meilleures solutions gratuites sans clé + Meilleures solutions Pro à plan gratuit</p>
+                    <h3 class="zely-page-card-title font-display font-bold text-lg text-slate-900">Centre des Connecteurs Temps Réel (Gratuit & Pro)</h3>
+                    <p class="text-xs text-slate-600">Cascade intelligente : Meilleures solutions gratuites sans clé + Meilleures solutions Pro à plan gratuit</p>
                 </div>
             </div>
-            <button onclick="closeProvidersModal()" class="text-slate-400 hover:text-white text-lg">
+            <button onclick="closeProvidersModal()" class="text-slate-600 hover:text-slate-900 text-lg">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -652,8 +659,8 @@
         <form onsubmit="saveProviderSettings(event)" class="p-6 space-y-5 text-xs">
             <!-- Strategy Selector -->
             <div>
-                <label class="block font-bold text-slate-200 mb-1.5">Stratégie d'orchestration Temps Réel</label>
-                <select id="prov-strategy" class="w-full bg-zely-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-semibold focus:border-emerald-500 focus:outline-none">
+                <label class="block font-bold text-slate-800 mb-1.5">Stratégie d'orchestration Temps Réel</label>
+                <select id="prov-strategy" class="w-full bg-zely-950 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 font-semibold focus:border-emerald-500 focus:outline-none">
                     <option value="AUTO_CASCADE" {% if provider_config.active_strategy == 'AUTO_CASCADE' %}selected{% endif %}>⚡ Cascade Intelligente (Pro Gratuit → Gratuit Sans Clé → Simulation 24/7)</option>
                     <option value="PRO_FIRST" {% if provider_config.active_strategy == 'PRO_FIRST' %}selected{% endif %}>🏆 Priorité Solutions Pro (Football-Data.org & API-Football v3)</option>
                     <option value="FREE_ONLY" {% if provider_config.active_strategy == 'FREE_ONLY' %}selected{% endif %}>🌍 100% Gratuit Sans Inscription (ESPN Public API + TheSportsDB)</option>
@@ -663,23 +670,23 @@
 
             <!-- SECTION 1: BEST FREE SOLUTIONS (NO SIGNUP NEEDED) -->
             <div class="space-y-3">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-2">
                     <i class="fa-solid fa-circle-check"></i> 1. Meilleures Solutions 100% Gratuites (Actives immédiatement sans clé)
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <!-- ESPN Public Live -->
                     <div class="p-4 rounded-2xl bg-zely-950 border border-emerald-500/30 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <label class="flex items-center gap-2 font-bold text-white cursor-pointer">
+                            <label class="flex items-center gap-2 font-bold text-slate-900 cursor-pointer">
                                 <input type="checkbox" id="prov-espn-enable" {% if provider_config.enable_espn_free %}checked{% endif %} class="accent-emerald-400">
                                 <span>ESPN Live Soccer API</span>
                             </label>
-                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Illimité • Sans clé</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 text-[10px] font-bold">Illimité • Sans clé</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Récupère en direct les scores, minutes et stades de Champions League, Ligue 1, Premier League, Liga et Serie A.</p>
+                        <p class="text-[11px] text-slate-600">Récupère en direct les scores, minutes et stades de Champions League, Ligue 1, Premier League, Liga et Serie A.</p>
                         <div class="flex items-center justify-between pt-1">
                             <span class="text-[10px] text-slate-500">Appels aujourd'hui : <strong>{{ provider_config.espn_calls_today }}</strong></span>
-                            <button type="button" onclick="testSingleProvider('ESPN')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 font-bold text-[10px]">
+                            <button type="button" onclick="testSingleProvider('ESPN')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-blue-700 font-bold text-[10px]">
                                 Tester ESPN Live
                             </button>
                         </div>
@@ -688,16 +695,16 @@
                     <!-- TheSportsDB Public v1 -->
                     <div class="p-4 rounded-2xl bg-zely-950 border border-emerald-500/30 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <label class="flex items-center gap-2 font-bold text-white cursor-pointer">
+                            <label class="flex items-center gap-2 font-bold text-slate-900 cursor-pointer">
                                 <input type="checkbox" id="prov-tsdb-enable" {% if provider_config.enable_thesportsdb_free %}checked{% endif %} class="accent-emerald-400">
                                 <span>TheSportsDB API v1</span>
                             </label>
-                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Clé publique « 3 »</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 text-[10px] font-bold">Clé publique « 3 »</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <input type="text" id="prov-tsdb-key" value="{{ provider_config.thesportsdb_key }}" placeholder="Clé (défaut: 3)"
-                                   class="w-full bg-zely-900 border border-slate-800 rounded-lg px-2.5 py-1 text-[11px] text-white">
-                            <button type="button" onclick="testSingleProvider('THESPORTSDB')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 font-bold text-[10px]">
+                                   class="w-full bg-zely-900 border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] text-slate-900">
+                            <button type="button" onclick="testSingleProvider('THESPORTSDB')" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-blue-700 font-bold text-[10px]">
                                 Tester
                             </button>
                         </div>
@@ -708,24 +715,24 @@
 
             <!-- SECTION 2: BEST PRO SOLUTIONS WITH FREE FOREVER PLANS -->
             <div class="space-y-3">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-2">
                     <i class="fa-solid fa-crown"></i> 2. Meilleures Solutions Pro offrant un Plan Gratuit Permanent
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <!-- Football-Data.org v4 -->
                     <div class="p-4 rounded-2xl bg-zely-950 border border-amber-500/30 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <label class="flex items-center gap-2 font-bold text-white cursor-pointer">
+                            <label class="flex items-center gap-2 font-bold text-slate-900 cursor-pointer">
                                 <input type="checkbox" id="prov-fd-enable" {% if provider_config.enable_football_data_pro %}checked{% endif %} class="accent-amber-400">
                                 <span>Football-Data.org v4</span>
                             </label>
-                            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Gratuit : 10 req/min</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 text-[10px] font-bold">Gratuit : 10 req/min</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Le meilleur plan gratuit Pro pour les 12 grands championnats européens (Scores + Classements officiels).</p>
+                        <p class="text-[11px] text-slate-600">Le meilleur plan gratuit Pro pour les 12 grands championnats européens (Scores + Classements officiels).</p>
                         <div class="flex items-center gap-2">
                             <input type="password" id="prov-fd-key" value="{{ provider_config.football_data_api_key }}" placeholder="Coller votre clé X-Auth-Token..."
-                                   class="w-full bg-zely-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-white">
-                            <button type="button" onclick="testSingleProvider('FOOTBALL_DATA')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-[10px]">
+                                   class="w-full bg-zely-900 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-900">
+                            <button type="button" onclick="testSingleProvider('FOOTBALL_DATA')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 font-bold text-[10px]">
                                 Tester
                             </button>
                         </div>
@@ -735,17 +742,17 @@
                     <!-- API-Football v3 (API-Sports) -->
                     <div class="p-4 rounded-2xl bg-zely-950 border border-amber-500/30 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <label class="flex items-center gap-2 font-bold text-white cursor-pointer">
+                            <label class="flex items-center gap-2 font-bold text-slate-900 cursor-pointer">
                                 <input type="checkbox" id="prov-af-enable" {% if provider_config.enable_api_football_pro %}checked{% endif %} class="accent-amber-400">
                                 <span>API-Football v3 (API-Sports)</span>
                             </label>
-                            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Gratuit : 100 req/jour</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 text-[10px] font-bold">Gratuit : 100 req/jour</span>
                         </div>
-                        <p class="text-[11px] text-slate-400">Couvre +1 000 ligues mondiales, événements minute par minute, compositions, statistiques xG et Mercato.</p>
+                        <p class="text-[11px] text-slate-600">Couvre +1 000 ligues mondiales, événements minute par minute, compositions, statistiques xG et Mercato.</p>
                         <div class="flex items-center gap-2">
                             <input type="password" id="prov-af-key" value="{{ provider_config.api_football_key }}" placeholder="Coller votre clé x-apisports-key..."
-                                   class="w-full bg-zely-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-white">
-                            <button type="button" onclick="testSingleProvider('API_FOOTBALL')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-[10px]">
+                                   class="w-full bg-zely-900 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-900">
+                            <button type="button" onclick="testSingleProvider('API_FOOTBALL')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 font-bold text-[10px]">
                                 Tester
                             </button>
                         </div>
@@ -755,25 +762,26 @@
             </div>
 
             <!-- Fallback toggle -->
-            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-zely-950 border border-slate-800 cursor-pointer">
+            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-zely-950 border border-slate-200 cursor-pointer">
                 <div>
-                    <div class="font-bold text-white">Relais Simulateur Temps Réel 24/7 (Fallback automatique)</div>
-                    <div class="text-[11px] text-slate-400">Maintient l'évolution des minutes, tirs, xG et alertes buts même lorsqu'aucun match officiel ne se joue à cette heure.</div>
+                    <div class="font-bold text-slate-900">Relais Simulateur Temps Réel 24/7 (Fallback automatique)</div>
+                    <div class="text-[11px] text-slate-600">Maintient l'évolution des minutes, tirs, xG et alertes buts même lorsqu'aucun match officiel ne se joue à cette heure.</div>
                 </div>
                 <input type="checkbox" id="prov-sim-enable" {% if provider_config.enable_simulation_fallback %}checked{% endif %} class="accent-cyan-400 w-4 h-4">
             </label>
 
             <div id="prov-feedback" class="hidden p-3 rounded-xl text-xs font-bold"></div>
 
-            <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
-                <button type="button" onclick="closeProvidersModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800">
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+                <button type="button" onclick="closeProvidersModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100">
                     Fermer
                 </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 font-display font-bold shadow-lg cursor-pointer">
+                <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-500 text-white font-display font-bold shadow-sm cursor-pointer">
                     Enregistrer & Synchroniser
                 </button>
             </div>
         </form>
     </div>
 </div>
+{% endif %}
 {% endblock %}

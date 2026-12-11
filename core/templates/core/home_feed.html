@@ -1,0 +1,56 @@
+<div class="zely-feed">
+    {% for article in latest_articles %}
+    {% url 'article_detail' article.slug as story_url %}
+    <article class="zely-post">
+        <div class="zely-post-header">
+            <div class="zely-post-meta">
+                {% if article.is_featured %}<span class="font-semibold text-blue-700">À la une</span><span aria-hidden="true">·</span>{% endif %}
+                <span>{{ article.category.name }}</span><span aria-hidden="true">·</span>
+                <time datetime="{{ article.created_at|date:'c' }}">{{ article.created_at|date:'j M' }}</time>
+            </div>
+            <h3 class="zely-story-title"><a href="{{ story_url }}">{{ article.title }}</a></h3>
+            {% if article.summary %}
+            <p class="zely-story-summary mt-2">{{ article.summary|truncatewords:10 }}</p>
+            {% endif %}
+        </div>
+
+        {% if article.image_url or article.video_url %}
+        <div class="zely-post-media">
+            {% if article.image_url %}
+            <a href="{{ story_url }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ article.image_url }}" alt="" loading="lazy" decoding="async" class="zely-post-photo">
+            </a>
+            {% endif %}
+            {% if article.video_url %}
+            <button type="button" class="{% if article.image_url %}zely-post-video{% else %}m-3{% endif %} px-3 py-2" onclick="openPipPlayer('{{ article.title|escapejs }}', '{{ article.video_url|escapejs }}', 'Reportage vidéo')">
+                <i class="fa-solid fa-play mr-1" aria-hidden="true"></i> Voir la vidéo
+            </button>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="zely-post-actions">
+            <a href="{{ story_url }}" class="zely-post-read" aria-label="Lire {{ article.title }}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Lire</a>
+
+            <a href="{{ story_url }}#discussion" aria-label="Discuter de {{ article.title }}"><i class="fa-regular fa-comment" aria-hidden="true"></i> Discuter</a>
+            <button type="button" data-story-share="{{ story_url }}"><i class="fa-regular fa-share-from-square" aria-hidden="true"></i> Partager</button>
+        </div>
+        <span class="zely-share-feedback" role="status"></span>
+        <input type="url" readonly hidden class="zely-copy-field" aria-label="Lien à copier">
+    </article>
+    {% empty %}
+    <p class="zely-feed-empty bg-zely-900 border border-slate-200 rounded-2xl p-6 text-slate-600">Aucun autre article à afficher.</p>
+    {% endfor %}
+</div>
+
+{% if feed_page.has_other_pages %}
+<nav class="zely-feed-pagination" aria-label="Pages du fil d’actualité">
+    {% if feed_page.has_previous %}
+        <a class="zely-control zely-control-soft inline-flex" href="{% querystring page=feed_page.previous_page_number %}#le-fil"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Précédent</a>
+    {% endif %}
+    <span class="text-sm text-slate-600">Page {{ feed_page.number }} sur {{ feed_page.paginator.num_pages }}</span>
+    {% if feed_page.has_next %}
+        <a class="zely-action inline-flex items-center gap-2 px-4" data-feed-next href="{% querystring page=feed_page.next_page_number %}#le-fil">Voir plus d’actualités <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+    {% endif %}
+</nav>
+{% endif %}

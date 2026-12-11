@@ -1,0 +1,19 @@
+<nav class="zely-feed-menu" aria-label="Rubriques">
+    {% url menu_route as menu_url %}
+    <a class="zely-category" href="{{ menu_url }}{% querystring category=None page=None watch=None %}"{% if not active_category %} aria-current="true"{% endif %}>Tout</a>
+    {% for cat in global_categories|slice:":3" %}
+    <a class="zely-category" href="{{ menu_url }}{% querystring category=cat.slug page=None watch=None %}"{% if active_category.slug == cat.slug %} aria-current="true"{% endif %}>{{ cat.name }}</a>
+    {% endfor %}
+    {% if global_categories|length > 3 %}
+    <form action="{{ menu_url }}" method="get">
+        {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+        <select name="category" aria-label="Autres rubriques" onchange="this.form.requestSubmit()">
+            <option value="">Autres rubriques</option>
+            {% for cat in global_categories|slice:"3:" %}
+            <option value="{{ cat.slug }}"{% if active_category.slug == cat.slug %} selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit" class="px-3">Afficher</button></noscript>
+    </form>
+    {% endif %}
+</nav>
